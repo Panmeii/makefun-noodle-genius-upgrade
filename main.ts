@@ -49,6 +49,19 @@ const sentenceCount = written.split(/[.!?]+/).filter((s) => s.trim().length > 0)
 if (sentenceCount !== 1) {
   fail(`entry must be exactly one sentence, found ${sentenceCount}`);
 }
+// The upgrade must be named, not implied: the entry's one genius upgrade
+// is the egg, so the sentence has to say so.
+if (!/egg/i.test(written)) {
+  fail('entry never names its upgrade ("egg")');
+}
+// Clean spacing: no double spaces and no leading/trailing space.
+if (/  /.test(written) || written !== written.trim()) {
+  fail("entry has stray spacing");
+}
+// Valid UTF-8 round-trip.
+if (Buffer.from(written, "utf8").toString("utf8") !== written) {
+  fail("entry is not valid UTF-8");
+}
 
 console.log(`OK: entry.txt written (${written.length} characters) and verified.`);
 console.log(written);
